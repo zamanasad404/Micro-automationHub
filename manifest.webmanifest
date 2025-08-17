@@ -1,0 +1,14 @@
+{
+  "name": "Novare Hub — Micro-Automation",
+  "short_name": "Novare Hub",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "theme_color": "#0e0e0e",
+  "background_color": "#0e0e0e",
+  "description": "Modular micro-automation tools for SMEs: invoices, rota, expenses, compliance, and analytics.",
+  "icons": [
+    { "src": "assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable any" },
+    { "src": "assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable any" }
+  ]
+}

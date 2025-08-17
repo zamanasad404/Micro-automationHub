@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Novare Hub — Micro-Automation</title>
+  <meta name="theme-color" content="#0e0e0e" />
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/icons/icon-192.png">
+  <link rel="apple-touch-icon" href="assets/icons/icon-192.png">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <img src="assets/icons/icon-192.png" alt="Novare">
+      <div>Novare Enterprises<br><small>Micro-Automation Hub</small></div>
+    </div>
+    <div class="actions">
+      <span id="planBadge" class="badge">Plan: Free</span>
+      <button id="btnInstall" class="btn-muted" hidden>Install app</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <nav>
+      <a href="#dashboard" class="active">Dashboard</a>
+      <a href="#invoice">Invoice Chaser</a>
+      <a href="#rota">Shift &amp; Rota</a>
+      <a href="#expenses">Expenses</a>
+      <a href="#compliance">Compliance</a>
+      <a href="#settings">Settings &amp; Billing</a>
+    </nav>
+
+    <main>
+      <section id="dashboard" class="tool">
+        <h2>Dashboard</h2>
+        <div class="grid-3">
+          <div class="card">
+            <h3>Cashflow snapshot</h3>
+            <canvas id="cashChart" width="600" height="260" aria-label="Cashflow chart"></canvas>
+          </div>
+          <div class="card">
+            <h3>Overdue invoices</h3>
+            <ul id="overdueList" class="notice"></ul>
+          </div>
+          <div class="card">
+            <h3>Upcoming compliance</h3>
+            <ul id="upcomingCompliance" class="notice"></ul>
+          </div>
+        </div>
+      </section>
+
+      <section id="invoice" class="tool">
+        <h2>Invoice Chaser</h2>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Add invoice</h3>
+            <form id="invoiceForm">
+              <div class="row">
+                <input name="client" placeholder="Client name" required>
+                <input name="email" placeholder="Client email" type="email" required>
+              </div>
+              <div class="row">
+                <input name="amount" placeholder="Amount (£)" type="number" step="0.01" required>
+                <input name="due" placeholder="Due date (YYYY-MM-DD)" pattern="\d{4}-\d{2}-\d{2}" required>
+              </div>
+              <textarea name="notes" placeholder="Notes (optional)"></textarea>
+              <div class="row">
+                <button type="submit" class="btn-accent">Save</button>
+                <button type="button" id="exportInvoices" class="btn">Export CSV</button>
+              </div>
+            </form>
+          </div>
+          <div class="card">
+            <h3>Invoices</h3>
+            <table>
+              <thead><tr><th>Client</th><th>Amount</th><th>Due</th><th>Status</th><th>Actions</th></tr></thead>
+              <tbody id="invoiceTable"></tbody>
+            </table>
+            <p class="notice">Sending emails requires Growth plan and a serverless endpoint configured in Integrations.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="rota" class="tool">
+        <h2>Shift &amp; Rota</h2>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Create shift</h3>
+            <form id="shiftForm">
+              <div class="row">
+                <input name="staff" placeholder="Staff name" required>
+                <input name="date" placeholder="Date (YYYY-MM-DD)" pattern="\d{4}-\d{2}-\d{2}" required>
+                <input name="start" placeholder="Start (HH:MM)" pattern="\d{2}:\d{2}" required>
+                <input name="end" placeholder="End (HH:MM)" pattern="\d{2}:\d{2}" required>
+              </div>
+              <div class="row">
+                <button type="submit" class="btn-accent">Add shift</button>
+                <button type="button" id="exportShifts" class="btn">Export CSV</button>
+              </div>
+            </form>
+          </div>
+          <div class="card">
+            <h3>Shifts</h3>
+            <table>
+              <thead><tr><th>Staff</th><th>Date</th><th>Start</th><th>End</th><th>Actions</th></tr></thead>
+              <tbody id="shiftTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="expenses" class="tool">
+        <h2>Expenses</h2>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Add expense</h3>
+            <form id="expenseForm">
+              <div class="row">
+                <input name="category" placeholder="Category (e.g., Supplies)" required>
+                <input name="amount" placeholder="Amount (£)" type="number" step="0.01" required>
+                <input name="date" placeholder="Date (YYYY-MM-DD)" pattern="\d{4}-\d{2}-\d{2}" required>
+              </div>
+              <input name="note" placeholder="Note (optional)">
+              <div class="row">
+                <button type="submit" class="btn-accent">Save</button>
+                <button type="button" id="exportExpenses" class="btn">Export CSV</button>
+              </div>
+            </form>
+          </div>
+          <div class="card">
+            <h3>Expenses</h3>
+            <table>
+              <thead><tr><th>Category</th><th>Amount</th><th>Date</th><th>Note</th><th>Actions</th></tr></thead>
+              <tbody id="expenseTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="compliance" class="tool">
+        <h2>Compliance</h2>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Add item</h3>
+            <form id="complianceForm">
+              <div class="row">
+                <input name="title" placeholder="Item (e.g., Fire extinguisher service)" required>
+                <input name="due" placeholder="Due date (YYYY-MM-DD)" pattern="\d{4}-\d{2}-\d{2}" required>
+              </div>
+              <input name="owner" placeholder="Owner (optional)">
+              <div class="row">
+                <button type="submit" class="btn-accent">Save</button>
+                <button type="button" id="exportCompliance" class="btn">Export CSV</button>
+              </div>
+            </form>
+          </div>
+          <div class="card">
+            <h3>Register</h3>
+            <table>
+              <thead><tr><th>Item</th><th>Due</th><th>Owner</th><th>Actions</th></tr></thead>
+              <tbody id="complianceTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="security" class="tool">
+        <h2>Security</h2>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Vault</h3>
+            <p>Data is encrypted at rest with AES-GCM using a passphrase you control. The key is never stored.</p>
+            <div class="row">
+              <button id="btnLock" class="btn">Lock now</button>
+              <button id="btnChangePass" class="btn">Change passphrase</button>
+            </div>
+            <p class="notice">The app auto-locks after 10 minutes of inactivity.</p>
+          </div>
+          <div class="card">
+            <h3>Data control</h3>
+            <div class="row">
+              <button id="btnExportJson" class="btn">Export all data (JSON)</button>
+              <button id="btnWipe" class="btn" style="border-color:#5a1">Wipe all data</button>
+            </div>
+            <p class="notice">This helps with GDPR access/erasure requests.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="integrations" class="tool">
+        <h2>Integrations</h2>
+        <div class="grid-2">
+          <div class="card" data-lock="starter">
+            <h3>Email chaser API</h3>
+            <p>Configure your serverless endpoint to send invoice reminders.</p>
+            <input id="apiBase" placeholder="API base URL (e.g., https://your-worker.workers.dev)">
+            <p class="notice">Requires Growth plan. Provider API keys live on your serverless function, never in the client.</p>
+          </div>
+          <div class="card">
+            <h3>Role mode (local)</h3>
+            <p>Hide billing/settings for staff on this device.</p>
+            <div class="row">
+              <select id="roleSelect">
+                <option value="admin">Admin</option>
+                <option value="staff">Staff</option>
+                <option value="viewer">Viewer</option>
+              </select>
+            </div>
+            <p class="notice">Local-only visibility. For true multi-user, add a backend.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="settings" class="tool">
+        <h2>Settings &amp; Billing</h2>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Plan</h3>
+            <p>Your current plan controls which modules and integrations are unlocked.</p>
+            <div class="row">
+              <button id="btnResetPlan" class="btn">Reset to Free (dev)</button>
+              <button id="btnRestore" class="btn">Restore purchase</button>
+            </div>
+            <div class="notice" style="margin-top:12px">
+              Replace the PayPal client ID and plan IDs below with your own.
+            </div>
+          </div>
+          <div class="card">
+            <h3>Subscribe</h3>
+            <div class="grid-2">
+              <div>
+                <h4>Starter — £25/month</h4>
+                <ul class="notice">
+                  <li>Unlocks all core modules</li>
+                  <li>Up to 10 staff</li>
+                </ul>
+                <div id="paypal-starter"></div>
+              </div>
+              <div>
+                <h4>Growth — £59/month</h4>
+                <ul class="notice">
+                  <li>Up to 50 staff</li>
+                  <li>Integrations (email chaser, webhooks)</li>
+                </ul>
+                <div id="paypal-growth"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="notice"><strong>Note:</strong> When you publish to GitHub Pages, use a live PayPal client ID for production.</div>
+      </section>
+
+      <!-- Vault Modal -->
+      <div id="vaultOverlay" style="position:fixed;inset:0;background:rgba(0,0,0,.9);display:none;z-index:20;">
+        <div style="max-width:520px;margin:10vh auto;background:#121212;border:1px solid var(--border);border-radius:14px;padding:18px;">
+          <h2 id="vaultTitle">Create vault passphrase</h2>
+          <p id="vaultDesc" class="notice">This passphrase encrypts your data on this device. Do not lose it.</p>
+          <div class="row" id="vaultNewFields">
+            <input id="pass1" type="password" placeholder="New passphrase">
+            <input id="pass2" type="password" placeholder="Confirm passphrase">
+          </div>
+          <div class="row" id="vaultUnlockField" style="display:none">
+            <input id="passUnlock" type="password" placeholder="Enter passphrase to unlock">
+          </div>
+          <div class="row">
+            <button id="vaultConfirm" class="btn-accent">Continue</button>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <footer>© <span id="year"></span> Novare Enterprises</footer>
+
+  <!-- PayPal SDK: replace YOUR_CLIENT_ID with your own -->
+  <script src="https://www.paypal.com/sdk/js?client-id=YOUR_CLIENT_ID&components=buttons,subscriptions&vault=true&intent=subscription&currency=GBP"></script>
+  <script src="crypto.js"></script>
+  <script src="db.js"></script>
+  <script src="api.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
